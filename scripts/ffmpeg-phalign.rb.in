@@ -1,0 +1,57 @@
+class FfmpegPhalign < Formula
+  desc "Separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign and VMAF"
+  homepage "https://github.com/groovybits/ffmpeg-phalign"
+  url "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz"
+  version "@SUITE@"
+  sha256 "@FFMPEG_SHA@"
+  license "LGPL-2.1-or-later"
+
+  depends_on "groovybits/ensomnia/framealign" => :build
+  depends_on "nasm" => :build if Hardware::CPU.intel?
+  depends_on "pkgconf" => :build
+  depends_on "dav1d"
+  depends_on "libvmaf"
+  depends_on :macos
+
+  resource "bridge" do
+    url "https://github.com/groovybits/ffmpeg-phalign/archive/@FILTER@.tar.gz"
+    version "@FILTER_VERSION@"
+    sha256 "@FILTER_SHA@"
+  end
+
+  def install
+    core = Formula["groovybits/ensomnia/framealign"]
+    odie "Upgrade FrameAlign to the same suite first" unless core.version == version &&
+      (core.opt_libexec/"core-revision").read.strip == "@CORE@"
+    cp core.opt_libexec/"libframealign.a", buildpath
+    resource("bridge").stage buildpath/"bridge"
+    %w[bridge audio].each do |name|
+      system "/usr/bin/patch", "-p1", "-i", buildpath/"bridge/#{name}.patch"
+    end
+    %w[vf_phalign.c vf_framealign.c af_audioalign.c audioalign.h].each do |name|
+      cp buildpath/"bridge"/name, buildpath/"libavfilter"
+    end
+    # Homebrew libvmaf 3.2.1 reports 3.2.0 in both its .pc file and the JSON log.
+    vmaf = PkgVersion.parse(Formula["libvmaf"].opt_prefix.realpath.basename.to_s)
+    odie "Upgrade the libvmaf formula to 3.2.1 or newer" if vmaf.version < Version.new("3.2.1")
+    system "./configure", @OPTIONS@
+    system "make", "ffmpeg", "EXTRALIBS-ffmpeg=libframealign.a"
+    bin.install "ffmpeg" => "ffmpeg-phalign"
+    doc.install "bridge/NOTICE", "bridge/LICENSE", "COPYING.LGPLv2.1"
+  end
+
+  test do
+    program = bin/"ffmpeg-phalign"
+    assert_match "9.0.1-framealign-@CORE_VERSION@", shell_output("#{program} -version")
+    filters = shell_output("#{program} -hide_banner -filters")
+    %w[framealign phalign phash audioalign avalign libvmaf].each do |name|
+      assert_match(/\s#{name}\s/, filters)
+    end
+    graph = "testsrc2=s=192x108:r=16:d=1,split[a][b];[a][b]framealign[c][d];[c][d]psnr=stats_file=quality.log[out]"
+    system program, "-nostdin", "-v", "error", "-filter_complex", graph, "-map", "[out]", "-f", "null", "-"
+    assert_equal 16, (testpath/"quality.log").readlines.length
+    metric = graph.sub("psnr=stats_file=quality.log", "libvmaf=log_fmt=json:log_path=metrics.json")
+    system program, "-nostdin", "-v", "error", "-filter_complex", metric, "-map", "[out]", "-f", "null", "-"
+    assert_equal 16, JSON.parse((testpath/"metrics.json").read).fetch("frames").length
+  end
+end

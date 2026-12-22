@@ -1,0 +1,14 @@
+cask "videobench" do
+  version "@SUITE@"
+  sha256 "@DESKTOP_SHA@"
+
+  url "https://github.com/groovybits/videobench/releases/download/suite-v#{version}/VideoBench-macOS.zip",
+      verified: "github.com/groovybits/videobench/"
+  name "VideoBench"
+  desc "Compare local media and inspect paired video, audio and timing"
+  homepage "https://ensomnia.net/lab/videobench/"
+
+  depends_on macos: ">= :sonoma"
+
+  app "VideoBench.app"
+end

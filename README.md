@@ -1,0 +1,56 @@
+# Ensomnia Labs on Homebrew
+
+Use these macOS packages to compare two videos and pass corresponding pictures to quality filters. [Try the browser player](https://ensomnia.net/lab/videobench/) or [read the research notes](https://ensomnia.net/lab/research/).
+
+## Install the command-line tools
+
+This is an independent [Homebrew tap](https://docs.brew.sh/How-to-Create-and-Maintain-a-Tap). Review the [FrameAlign](Formula/framealign.rb) and [FFmpeg](Formula/ffmpeg-phalign.rb) recipes before installing. The tools build from pinned sources. Allow time for Rust, the FFmpeg build and their dependencies.
+
+```sh
+brew tap groovybits/ensomnia
+brew install groovybits/ensomnia/framealign groovybits/ensomnia/ffmpeg-phalign
+brew test groovybits/ensomnia/framealign
+brew test groovybits/ensomnia/ffmpeg-phalign
+```
+
+If Homebrew requests [trust](https://docs.brew.sh/Manpage#trust-options-target-), review the exact recipes and approve only the packages you intend to run.
+
+```sh
+brew trust --formula groovybits/ensomnia/framealign groovybits/ensomnia/ffmpeg-phalign
+```
+
+* **framealign** analyzes two clips. Its JSON report includes timing, accepted pairs and gaps. Use `framealign --help` for the audio fingerprint, relative audio delay and A/V modes. This command uses the ordinary `ffmpeg` and `ffprobe` programs for input.
+* **ffmpeg-phalign** is a separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign, pHash and libvmaf. It links the Rust library from the same suite. It leaves stock FFmpeg and ffprobe in place. This build is for analysis and supports a subset of encoders and decoders. See the [FFmpeg project](https://github.com/groovybits/ffmpeg-phalign) for input limits.
+* **VideoBench Desktop** needs its own signed Mac archive. Install it only when the `Casks/videobench.rb` recipe appears for the same suite. The browser ZIP is a different product. A local preview build is unsuitable for this cask.
+
+Check for an older manual installation earlier in your shell's search path. The following commands identify the specific programs Homebrew installed.
+
+```sh
+type -a framealign ffmpeg-phalign
+"$(brew --prefix groovybits/ensomnia/framealign)/bin/framealign" --version
+"$(brew --prefix groovybits/ensomnia/ffmpeg-phalign)/bin/ffmpeg-phalign" -hide_banner -h filter=framealign
+```
+
+## Try a comparison
+
+This example uses two short, local clips of the same material with matching dimensions. It generates a JSON report and then measures the accepted pairs with VMAF. Choose new output filenames for each run.
+
+```sh
+framealign reference.mp4 encode.mp4 -o pairs.json
+ffmpeg-phalign -i reference.mp4 -i encode.mp4 \
+  -filter_complex '[0:v][1:v]framealign[ref][enc];[enc][ref]libvmaf=log_fmt=json:log_path=vmaf.json[v]' \
+  -map '[v]' -f null -
+```
+
+FrameAlign accepts the reference first. VMAF accepts the distorted video first. Check the coverage of the actual filter run alongside the scores. A high score for a handful of pairs says little about the rest of the clip.
+
+## Update together
+
+```sh
+brew update
+brew upgrade groovybits/ensomnia/framealign groovybits/ensomnia/ffmpeg-phalign
+brew test groovybits/ensomnia/framealign
+brew test groovybits/ensomnia/ffmpeg-phalign
+```
+
+Both formulae use the coordinated [suite version](suite.json). The binaries identify the Rust core version inside that suite. Those version strings follow different release histories. The [release procedure](RELEASING.md) explains how the pins, checksums and desktop archive are checked.
