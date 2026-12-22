@@ -19,6 +19,8 @@ If Homebrew requests [trust](https://docs.brew.sh/Manpage#trust-options-target-)
 brew trust --formula groovybits/ensomnia/framealign groovybits/ensomnia/ffmpeg-phalign
 ```
 
+If Cargo and rustc are already installed outside Homebrew, build FrameAlign first with `brew install --with-existing-rust groovybits/ensomnia/framealign`. Then install the FFmpeg package. The normal recipe uses Homebrew Rust.
+
 * **framealign** analyzes two clips. Its JSON report includes timing, accepted pairs and gaps. Use `framealign --help` for the audio fingerprint, relative audio delay and A/V modes. This command uses the ordinary `ffmpeg` and `ffprobe` programs for input.
 * **ffmpeg-phalign** is a separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign, pHash and libvmaf. It links the Rust library from the same suite. It leaves stock FFmpeg and ffprobe in place. This build is for analysis and supports a subset of encoders and decoders. See the [FFmpeg project](https://github.com/groovybits/ffmpeg-phalign) for input limits.
 * **VideoBench Desktop** needs its own signed Mac archive. Install it only when the `Casks/videobench.rb` recipe appears for the same suite. The browser ZIP is a different product. A local preview build is unsuitable for this cask.

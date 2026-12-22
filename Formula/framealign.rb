@@ -6,7 +6,12 @@ class Framealign < Formula
   sha256 "39a605c937a2f10f4f8ee742c4abe1af904169cab42ad93641935389594065d2"
   license "LGPL-2.1-or-later"
 
-  depends_on "rust" => :build
+  option "with-existing-rust", "Use the Rust toolchain already on PATH"
+  if build.with? "existing-rust"
+    env :std
+  else
+    depends_on "rust" => :build
+  end
   depends_on "ffmpeg"
   depends_on :macos
 
