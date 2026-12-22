@@ -6,6 +6,10 @@ class FfmpegPhalign < Formula
   sha256 "cf38e0e28c7e5605942c4a77755349b0145804a397af37eb1fb4c77cb237f635"
   license "LGPL-2.1-or-later"
 
+  # Keep FFmpeg's pkg-config flags, including the nested include/libvmaf
+  # directory used by the compiler after the successful configure check.
+  env :std
+
   depends_on "groovybits/ensomnia/framealign" => :build
   depends_on "nasm" => :build if Hardware::CPU.intel?
   depends_on "pkgconf" => :build
