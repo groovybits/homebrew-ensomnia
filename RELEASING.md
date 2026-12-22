@@ -35,3 +35,13 @@ The formula DSL check verifies the recipes load. It does not build, install or t
 ## Roll out
 
 Publish the reviewed tap change after its checks pass. Use `brew tap groovybits/ensomnia` on regular installations. To switch an existing file-based test tap to a published origin, use `brew tap --custom-remote groovybits/ensomnia https://github.com/groovybits/homebrew-ensomnia.git` and check `brew tap-info groovybits/ensomnia`. Verify the canary install from the public origin. Keep the previous release snapshot and checksums for rollback.
+
+## Check the linked programs together
+
+Run this in the tap checkout matching the installed suite, on both build architectures.
+
+```sh
+python3 -IB scripts/check-installed.py "$(brew --prefix)"
+```
+
+This uses a temporary directory and synthetic video. It checks the installed release directories, CLI and bridge version, filters, and 16 expected rows for each of the CLI, PSNR, SSIM and VMAF. It can diagnose an existing installation even when Homebrew pauses its own test to request dependency upgrades. Record that separately. A direct check does not cover dependency resolution or a clean install.

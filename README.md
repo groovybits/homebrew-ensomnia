@@ -33,6 +33,12 @@ type -a framealign ffmpeg-phalign
 "$(brew --prefix groovybits/ensomnia/ffmpeg-phalign)/bin/ffmpeg-phalign" -hide_banner -h filter=framealign
 ```
 
+To run a quick [generated clip check](RELEASING.md#check-the-linked-programs-together) with Python 3, use the tap matching the installed version.
+
+```sh
+python3 -IB "$(brew --repository groovybits/ensomnia)/scripts/check-installed.py" "$(brew --prefix)"
+```
+
 ## Try a comparison
 
 This example uses two short, local clips of the same material with matching dimensions. It generates a JSON report and then measures the accepted pairs with VMAF. Choose new output filenames for each run.
