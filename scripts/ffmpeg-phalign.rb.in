@@ -20,6 +20,12 @@ class FfmpegPhalign < Formula
   end
 
   def install
+    # Resolve the declared media libraries even when the builder reuses
+    # existing kegs and Homebrew supplies only the system pkg-config path.
+    ENV.prepend_path "PATH", Formula["pkgconf"].opt_bin
+    %w[dav1d libvmaf].each do |name|
+      ENV.prepend_path "PKG_CONFIG_PATH", Formula[name].opt_lib/"pkgconfig"
+    end
     core = Formula["groovybits/ensomnia/framealign"]
     odie "Upgrade FrameAlign to the same suite first" unless core.version == version &&
       (core.opt_libexec/"core-revision").read.strip == "@CORE@"
