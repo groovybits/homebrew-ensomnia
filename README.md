@@ -52,6 +52,16 @@ ffmpeg-phalign -i reference.mp4 -i encode.mp4 \
 
 FrameAlign accepts the reference first. VMAF accepts the distorted video first. Check the coverage of the actual filter run alongside the scores. A high score for a handful of pairs says little about the rest of the clip.
 
+### Matched quality reports in Beta 9
+
+With both tools installed and Python 3 available, score the accepted pairs and save the complete report in a single command.
+
+```sh
+framealign --vmaf -o quality.json reference.mp4 encode.mp4
+```
+
+Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v0.2.0-beta.9/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [GroovyVideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
+
 ## Update together
 
 ```sh
