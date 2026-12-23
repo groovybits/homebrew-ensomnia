@@ -2,7 +2,7 @@ class FfmpegPhalign < Formula
   desc "Separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign and VMAF"
   homepage "https://github.com/groovybits/ffmpeg-phalign"
   url "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz"
-  version "0.2.0-beta.7"
+  version "0.2.0-beta.8"
   sha256 "cf38e0e28c7e5605942c4a77755349b0145804a397af37eb1fb4c77cb237f635"
   license "LGPL-2.1-or-later"
 
@@ -18,9 +18,9 @@ class FfmpegPhalign < Formula
   depends_on :macos
 
   resource "bridge" do
-    url "https://github.com/groovybits/ffmpeg-phalign/archive/e2ae64e5d813fe0414226bdd9781489e6b5f55ad.tar.gz"
-    version "0.2.0-beta.7"
-    sha256 "28bcfb2d98a25a5a334047672950d40f26165ec5253139419f8950487c2b93a1"
+    url "https://github.com/groovybits/ffmpeg-phalign/archive/5207c1717d9a778e74d006c3a26dbacbbceddac9.tar.gz"
+    version "0.2.0-beta.8"
+    sha256 "81d9189e8a3f559e887e329532fd03eaad5de36552a25d00ec9fce97b00bec15"
   end
 
   def install
@@ -32,7 +32,7 @@ class FfmpegPhalign < Formula
     end
     core = Formula["groovybits/ensomnia/framealign"]
     odie "Upgrade FrameAlign to the same suite first" unless core.version == version &&
-      (core.opt_libexec/"core-revision").read.strip == "6117138ec8f0f28098c8e4709f9ea8c7b0402038"
+      (core.opt_libexec/"core-revision").read.strip == "1102fe8d54f566ca561d9726872af10450d6786f"
     cp core.opt_libexec/"libframealign.a", buildpath
     resource("bridge").stage buildpath/"bridge"
     %w[bridge audio].each do |name|
@@ -44,8 +44,8 @@ class FfmpegPhalign < Formula
     # Homebrew libvmaf 3.2.1 reports 3.2.0 in both its .pc file and the JSON log.
     vmaf = PkgVersion.parse(Formula["libvmaf"].opt_prefix.realpath.basename.to_s)
     odie "Upgrade the libvmaf formula to 3.2.1 or newer" if vmaf.version < Version.new("3.2.1")
-    system "./configure", "--extra-cflags=-DFRAMEALIGN_TRACE -DFRAMEALIGN_REGIONAL",
-           "--extra-version=framealign-0.3.0-beta.7",
+    system "./configure", "--extra-cflags=-DFRAMEALIGN_TRACE -DFRAMEALIGN_REGIONAL -DFRAMEALIGN_CLOCK_RUNS -DFRAMEALIGN_EVENTS",
+           "--extra-version=framealign-0.3.0-beta.8",
            "--disable-autodetect",
            "--disable-debug",
            "--disable-doc",
@@ -61,7 +61,8 @@ class FfmpegPhalign < Formula
            "--disable-decoders",
            "--enable-decoder=h264,hevc,ffv1,rawvideo,wrapped_avframe,png,mjpeg,vp9,mpeg2video,libdav1d,pcm_s16le,pcm_s24le,pcm_f32le,aac,mp3,flac,ac3",
            "--disable-filters",
-           "--enable-filter=framealign,phash,phalign,settb,psnr,ssim,libvmaf,split,scale,format,showinfo,metadata,setpts,trim,select,null,nullsink,testsrc2,color,concat,xstack,hstack,fps,loop,drawbox,aresample,anull,extractplanes,vstack,audioalign,avalign,aformat,asplit,atrim,asetpts,anullsrc,ashowinfo,anullsink,volume,sine,adelay,apad"
+           "--enable-filter=framealign,phash,phalign,settb,psnr,ssim,libvmaf,split,scale,format,showinfo,metadata,setpts,trim,select,null,nullsink,testsrc2,color,concat,xstack,hstack,fps,loop,drawbox,aresample,anull,extractplanes,vstack,audioalign,avalign,aformat,asplit,atrim,asetpts,anullsrc,ashowinfo,anullsink,volume,sine,adelay,apad,setfield",
+           "--enable-muxer=framecrc"
     system "make", "ffmpeg", "EXTRALIBS-ffmpeg=libframealign.a"
     bin.install "ffmpeg" => "ffmpeg-phalign"
     doc.install "bridge/NOTICE", "bridge/LICENSE", "COPYING.LGPLv2.1"
@@ -69,7 +70,7 @@ class FfmpegPhalign < Formula
 
   test do
     program = bin/"ffmpeg-phalign"
-    assert_match "9.0.1-framealign-0.3.0-beta.7", shell_output("#{program} -version")
+    assert_match "9.0.1-framealign-0.3.0-beta.8", shell_output("#{program} -version")
     filters = shell_output("#{program} -hide_banner -filters")
     %w[framealign phalign phash audioalign avalign libvmaf].each do |name|
       assert_match(/\s#{name}\s/, filters)

@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
-PROJECTS = {"core": "framealign", "filter": "ffmpeg-phalign", "rog": "ffmpeg-roguedetect",
+PROJECTS = {"core": "framealign", "filter": "ffmpeg-phalign",
             "gallery": "hls-video-gallery", "videobench": "videobench"}
 FFMPEG = "cf38e0e28c7e5605942c4a77755349b0145804a397af37eb1fb4c77cb237f635"
 BASE = "https://github.com/groovybits/"
@@ -43,11 +43,32 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def historical(tag):
+    require(re.fullmatch(r"suite-v[0-9]+\.[0-9]+\.[0-9]+(?:-(?:beta|rc)\.[1-9][0-9]*)?", tag), "Bad tag")
+    return bool(re.fullmatch(r"suite-v0\.2\.0-beta\.[1-7]", tag))
+
+
+def projects(tag):
+    """Use the requested release line independently of the manifest's claimed members."""
+    members = PROJECTS.copy()
+    if historical(tag):
+        members["rog"] = "ffmpeg-roguedetect"
+    return members
+
+
+def configure_options(tag):
+    options = json.loads((HERE / "configure.json").read_text())
+    if historical(tag):
+        # Keep historical FFmpeg binaries reproducible with the older Rust ABI.
+        options = [arg.replace(" -DFRAMEALIGN_CLOCK_RUNS -DFRAMEALIGN_EVENTS", "")
+                   .replace(",setfield", "") for arg in options if arg != "--enable-muxer=framecrc"]
+    return options
+
+
 def tags(repos, tag):
     out = {}
-    require(re.fullmatch(r"suite-v[0-9]+\.[0-9]+\.[0-9]+(?:-(?:beta|rc)\.[1-9][0-9]*)?", tag), "Bad tag")
     ref = "refs/tags/" + tag
-    for key, name in PROJECTS.items():
+    for key, name in projects(tag).items():
         local = command("git", "-C", repos/name, "rev-parse", ref + "^{commit}").decode().strip()
         lines = command("git", "-c", "credential.helper=", "ls-remote", "--tags",
                         BASE + name + ".git", ref, ref + "^{}").decode().splitlines()
@@ -68,8 +89,9 @@ def check_suite(spec, tag, pins):
     version = tag.removeprefix("suite-v")
     require(spec["tag"] == tag and spec["version"] == version, "Suite version mismatch")
     require(spec["release"] == BASE + "videobench/releases/tag/" + tag, "Unexpected release URL")
-    require(set(spec["components"]) == set(PROJECTS), "Unexpected suite membership")
-    for key, name in PROJECTS.items():
+    members = projects(tag)
+    require(set(spec["components"]) == set(members) == set(pins), "Unexpected suite membership")
+    for key, name in members.items():
         item = spec["components"][key]
         require(item["source"] == "groovybits/" + name and
                 item["revision"] == (tag if key == "videobench" else pins[key]), "Incorrect pin for " + name)
@@ -152,6 +174,20 @@ def desktop(payload, team, spec, repo, pin):
         command("/usr/bin/lipo", app/"Contents/MacOS/VideoBench", "-verify_arch", "arm64", "x86_64")
 
 
+def render(tag, fields, files):
+    """Return recipe text. Publication checks live in generate()."""
+    fields = fields.copy()
+    fields["OPTIONS"] = ",\n           ".join(map(json.dumps, configure_options(tag)))
+    rendered = {}
+    for name in files:
+        text = (HERE/(Path(name).name + ".rb.in")).read_text()
+        for key in ["OPTIONS", *fields]:
+            text = text.replace("@" + key + "@", fields[key])
+        require(not re.search(r"@[A-Z_]+@", text), "Unexpanded field")
+        rendered[name + ".rb"] = text
+    return rendered
+
+
 def generate(repos, tag, out, team=None):
     require(not out.exists(), "Use a fresh output directory")
     pins = tags(repos, tag)
@@ -184,14 +220,7 @@ def generate(repos, tag, out, team=None):
     else:
         require(not any(s.endswith(" " + APP) for s in checksums.decode().splitlines()),
                 "Desktop release available. Verify with --team-id before updating the tap.")
-    fields["OPTIONS"] = ",\n           ".join(map(json.dumps, json.loads((HERE/"configure.json").read_text())))
-    rendered = {}
-    for name in files:
-        text = (HERE/(Path(name).name + ".rb.in")).read_text()
-        for key in ["OPTIONS", *fields]:
-            text = text.replace("@" + key + "@", fields[key])
-        require(not re.search(r"@[A-Z_]+@", text), "Unexpanded field")
-        rendered[name + ".rb"] = text
+    rendered = render(tag, fields, files)
     out.mkdir()
     for path, text in rendered.items():
         (out/path).parent.mkdir(exist_ok=True)

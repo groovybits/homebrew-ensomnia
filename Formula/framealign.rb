@@ -1,9 +1,9 @@
 class Framealign < Formula
   desc "Match corresponding frames and measure relative audio and video timing"
   homepage "https://github.com/groovybits/framealign"
-  url "https://github.com/groovybits/framealign/archive/6117138ec8f0f28098c8e4709f9ea8c7b0402038.tar.gz"
-  version "0.2.0-beta.7"
-  sha256 "51869d3aa01553a829468cfb39103d062c37bb833439a3632f69f8820ab0db1e"
+  url "https://github.com/groovybits/framealign/archive/1102fe8d54f566ca561d9726872af10450d6786f.tar.gz"
+  version "0.2.0-beta.8"
+  sha256 "e4524c5fb5b0a5ce2356e9b13d0bb6d8369ea073a86be374e2d63024c8406e09"
   license "LGPL-2.1-or-later"
 
   option "with-existing-rust", "Use the Rust toolchain already on PATH"
@@ -19,11 +19,11 @@ class Framealign < Formula
     system "cargo", "build", "--release", "--locked", "--offline", "--lib", "--bin", "framealign"
     bin.install "target/release/framealign"
     libexec.install "target/release/libframealign.a"
-    (libexec/"core-revision").write("6117138ec8f0f28098c8e4709f9ea8c7b0402038\n")
+    (libexec/"core-revision").write("1102fe8d54f566ca561d9726872af10450d6786f\n")
   end
 
   test do
-    assert_equal "framealign 0.3.0-beta.7", shell_output("#{bin}/framealign --version").strip
+    assert_equal "framealign 0.3.0-beta.8", shell_output("#{bin}/framealign --version").strip
     system Formula["ffmpeg"].opt_bin/"ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
            "testsrc2=s=192x108:r=16:d=1", "-threads", "1", "-c:v", "ffv1", "sample.mkv"
     data = JSON.parse(shell_output("#{bin}/framealign sample.mkv sample.mkv"))

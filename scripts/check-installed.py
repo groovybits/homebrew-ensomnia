@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import re
 
 
 def require(condition, message):
@@ -52,6 +53,18 @@ def main():
             require(len((Path(work) / name).read_text().splitlines()) == 16, f"Check {name}")
         rows = json.loads((Path(work) / "v.json").read_text())["frames"]
         require([r["frameNum"] for r in rows] == list(range(16)), "VMAF frame mismatch")
+        if not re.fullmatch(r"0\.2\.0-beta\.[1-7]", suite["version"]):
+            for side in (0, 1):
+                pads = ["[c]", "[d]"]
+                graph = (f"{src},setfield=tff,split[a][b];[a][b]framealign=timeline_events=1:"
+                         f"cadence_report=1:max_pairs=12[c][d];{pads[side]}trim=end_frame=7[cut]")
+                pads[side] = "[cut]"
+                crc = run(custom, "-nostdin", "-v", "error", "-filter_complex", graph,
+                          "-map", pads[0], "-map", pads[1], "-threads", "1", "-f", "framecrc", "-")
+                streams = [int(row.split(",")[0]) for row in crc.splitlines() if row and not row.startswith("#")]
+                require(len(streams) == 19 and streams.count(side) == 7 and streams.count(1-side) == 12,
+                        "A downstream trim truncated the other output")
+            print("PASS timeline and cadence options, 7/12 then 12/7 independent branch lengths")
         print(f"PASS {suite['tag']} · 16 pairs each for CLI, PSNR, SSIM and VMAF")
 
 

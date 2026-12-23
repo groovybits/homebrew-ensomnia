@@ -1,5 +1,5 @@
 [
-  "--extra-cflags=-DFRAMEALIGN_TRACE -DFRAMEALIGN_REGIONAL",
+  "--extra-cflags=-DFRAMEALIGN_TRACE -DFRAMEALIGN_REGIONAL -DFRAMEALIGN_CLOCK_RUNS -DFRAMEALIGN_EVENTS",
   "--extra-version=framealign-@CORE_VERSION@",
   "--disable-autodetect",
   "--disable-debug",
@@ -16,5 +16,6 @@
   "--disable-decoders",
   "--enable-decoder=h264,hevc,ffv1,rawvideo,wrapped_avframe,png,mjpeg,vp9,mpeg2video,libdav1d,pcm_s16le,pcm_s24le,pcm_f32le,aac,mp3,flac,ac3",
   "--disable-filters",
-  "--enable-filter=framealign,phash,phalign,settb,psnr,ssim,libvmaf,split,scale,format,showinfo,metadata,setpts,trim,select,null,nullsink,testsrc2,color,concat,xstack,hstack,fps,loop,drawbox,aresample,anull,extractplanes,vstack,audioalign,avalign,aformat,asplit,atrim,asetpts,anullsrc,ashowinfo,anullsink,volume,sine,adelay,apad"
+  "--enable-filter=framealign,phash,phalign,settb,psnr,ssim,libvmaf,split,scale,format,showinfo,metadata,setpts,trim,select,null,nullsink,testsrc2,color,concat,xstack,hstack,fps,loop,drawbox,aresample,anull,extractplanes,vstack,audioalign,avalign,aformat,asplit,atrim,asetpts,anullsrc,ashowinfo,anullsink,volume,sine,adelay,apad,setfield",
+  "--enable-muxer=framecrc"
 ]

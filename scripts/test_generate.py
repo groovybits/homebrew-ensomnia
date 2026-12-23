@@ -4,9 +4,15 @@ import io
 import json
 import plistlib
 import unittest
+import sys
+from pathlib import Path
 import zipfile
 
-import generate as g
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    import generate as g
+finally:
+    sys.path.pop(0)
 
 ROOT = g.HERE.parent
 SUITE = json.loads((ROOT / "suite.json").read_bytes())
@@ -25,6 +31,46 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(g.FFMPEG, text)
         self.assertIn('bin.install "ffmpeg" => "ffmpeg-phalign"', text)
         self.assertNotIn("sha256 :no_check", text)
+        for option in g.configure_options(SUITE["tag"]):
+            self.assertIn(option.replace("@CORE_VERSION@", SUITE["components"]["core"]["version"]), text)
+
+    def test_historical_and_current_members(self):
+        for version in ("0.2.0-beta.1", "0.2.0-beta.7", "0.2.0-beta.8",
+                        "0.2.0-beta.14", "0.2.0-rc.1", "0.2.0"):
+            with self.subTest(version=version):
+                old = version in {"0.2.0-beta.1", "0.2.0-beta.7"}
+                spec = copy.deepcopy(SUITE)
+                tag = "suite-v" + version
+                spec.update(tag=tag, version=version, release=g.BASE + "videobench/releases/tag/" + tag)
+                components = spec["components"]
+                components["videobench"]["revision"] = tag
+                rogue = {"source": "groovybits/ffmpeg-roguedetect", "revision": "b" * 40}
+                if old:
+                    components["rog"] = rogue
+                else:
+                    components.pop("rog", None)
+                pins = {i: c["revision"] for i, c in components.items()}
+                self.assertEqual(g.projects(tag), {i: c["source"].split("/")[1] for i, c in components.items()})
+                g.check_suite(spec, tag, pins)
+                if old:
+                    del components["rog"]
+                else:
+                    components["rog"] = rogue
+                with self.assertRaisesRegex(ValueError, "membership"):
+                    g.check_suite(spec, tag, {i: c["revision"] for i, c in components.items()})
+
+    def test_reporting_flags_and_contract_formats(self):
+        for version in ("0.2.0-beta.7", "0.2.0-beta.8", "0.2.0-rc.1", "0.2.0"):
+            flags = g.configure_options("suite-v" + version)
+            extra, = [arg.split("=",1)[1].split() for arg in flags if arg.startswith("--extra-cflags=")]
+            filters, = [arg.split("=",1)[1].split(",") for arg in flags if arg.startswith("--enable-filter=")]
+            self.assertIn("-DFRAMEALIGN_TRACE", extra)
+            self.assertIn("-DFRAMEALIGN_REGIONAL", extra)
+            enabled = version != "0.2.0-beta.7"
+            self.assertEqual("-DFRAMEALIGN_EVENTS" in extra, enabled)
+            self.assertEqual("-DFRAMEALIGN_CLOCK_RUNS" in extra, enabled)
+            self.assertEqual("setfield" in filters, enabled)
+            self.assertEqual("--enable-muxer=framecrc" in flags, enabled)
 
     def test_missing_project_and_wrong_pins(self):
         for change in [

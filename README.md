@@ -56,9 +56,13 @@ FrameAlign accepts the reference first. VMAF accepts the distorted video first. 
 
 ```sh
 brew update
-brew upgrade groovybits/ensomnia/framealign groovybits/ensomnia/ffmpeg-phalign
+export HOMEBREW_NO_INSTALL_CLEANUP=1
+brew upgrade groovybits/ensomnia/framealign
+brew upgrade groovybits/ensomnia/ffmpeg-phalign
 brew test groovybits/ensomnia/framealign
 brew test groovybits/ensomnia/ffmpeg-phalign
 ```
+
+Keep the previous packages until both upgrades pass. Beta 8 adds `timeline_events=1`, `cadence_report=1` and `max_pairs` to the `framealign` filter. The [linked program check](RELEASING.md#check-the-linked-programs-together) tests those options with independent FFmpeg outputs.
 
 Both formulae use the coordinated [suite version](suite.json). The binaries identify the Rust core version inside that suite. Those version strings follow different release histories. The [release procedure](RELEASING.md) explains how the pins, checksums and desktop archive are checked.
