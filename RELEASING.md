@@ -5,7 +5,7 @@
 Use Python 3.11+, git, curl and a fresh independent checkout with current release tags of the five Groovybits repositories in one parent directory. Pass that directory as `REPOS`. The generator reads their Git objects without switching branches or checking out files. It downloads public sources and creates a new output directory. It never edits the active tap or publishes anything.
 
 ```sh
-TAG=suite-v0.2.0-beta.6
+TAG=suite-v0.2.0-beta.7
 OUT="$(mktemp -d)/snapshot"
 python3 -B scripts/generate.py --repos "$REPOS" --tag "$TAG" --output "$OUT"
 python3 -B scripts/test_generate.py
