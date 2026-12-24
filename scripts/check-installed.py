@@ -18,13 +18,14 @@ def main():
     if len(sys.argv) != 2:
         raise SystemExit("Usage: python3 scripts/check-installed.py /path/to/homebrew")
     suite = json.loads((Path(__file__).resolve().parents[1] / "suite.json").read_text())
+    native = suite["components"]["filter"]["version"]
     prefix = Path(sys.argv[1]).resolve(strict=True)
     tools = prefix / "bin"
     for name in ["framealign", "ffmpeg-phalign"]:
         path = (tools / name).resolve(strict=True)
         require(path.parent.name == "bin" and path.parent.parent.parent.name == name
-                and path.parent.parent.name.split("_")[0] == suite["version"],
-                f"{path} does not match suite {suite['version']}")
+                and path.parent.parent.name.split("_")[0] == native,
+                f"{path} does not match native package {native}")
     env = dict(os.environ, PATH=f"{tools}:/usr/bin:/bin:/usr/sbin:/sbin")
     with TemporaryDirectory(prefix="ensomnia-") as work:
         def run(program, *args):

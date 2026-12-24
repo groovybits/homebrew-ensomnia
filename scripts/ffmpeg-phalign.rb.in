@@ -2,7 +2,7 @@ class FfmpegPhalign < Formula
   desc "Separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign and VMAF"
   homepage "https://github.com/groovybits/ffmpeg-phalign"
   url "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz"
-  version "@SUITE@"
+  version "@FILTER_VERSION@"
   sha256 "@FFMPEG_SHA@"
   license "LGPL-2.1-or-later"
 

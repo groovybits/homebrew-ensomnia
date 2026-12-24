@@ -24,7 +24,7 @@ class ReleaseTests(unittest.TestCase):
         g.check_suite(SUITE, SUITE["tag"], PINS)
         for name in ("framealign", "ffmpeg-phalign"):
             text = (ROOT / "Formula" / (name + ".rb")).read_text()
-            self.assertIn('version "' + SUITE["version"] + '"', text)
+            self.assertIn('  version "' + SUITE["components"]["filter"]["version"] + '"', text.splitlines())
             self.assertIn(PINS["core"], text)
             self.assertNotRegex(text, r"@[A-Z_]+@")
         self.assertIn(PINS["filter"], text)
@@ -33,6 +33,17 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn("sha256 :no_check", text)
         for option in g.configure_options(SUITE["tag"]):
             self.assertIn(option.replace("@CORE_VERSION@", SUITE["components"]["core"]["version"]), text)
+
+    def test_player_only_release_keeps_both_native_versions(self):
+        fields = {"SUITE": "0.2.0-beta.13", "FILTER_VERSION": "0.2.0-beta.10",
+                  "CORE_VERSION": "0.3.0-beta.10", "CORE": "a"*40, "FILTER": "b"*40,
+                  "CORE_SHA": "c"*64, "FILTER_SHA": "d"*64, "FFMPEG_SHA": g.FFMPEG,
+                  "DESKTOP_SHA": "e"*64}
+        files = ["Formula/framealign", "Formula/ffmpeg-phalign", "Casks/videobench"]
+        recipes = g.render("suite-v" + fields["SUITE"], fields, files)
+        for name in files:
+            expected = fields["SUITE" if name.startswith("Casks/") else "FILTER_VERSION"]
+            self.assertIn('  version "' + expected + '"', recipes[name + ".rb"].splitlines())
 
     def test_historical_and_current_members(self):
         for version in ("0.2.0-beta.1", "0.2.0-beta.7", "0.2.0-beta.8",

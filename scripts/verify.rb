@@ -5,7 +5,7 @@ suite = JSON.parse((root/"suite.json").read)
 %w[framealign ffmpeg-phalign].each do |name|
   path = root/"Formula"/"#{name}.rb"
   f = Formulary.from_contents(name, path, path.read)
-  raise "Unexpected suite" unless f.version.to_s == suite.fetch("version")
+  raise "Unexpected native version" unless f.version.to_s == suite.fetch("components").fetch("filter").fetch("version")
   raise "Missing checksum" unless f.stable.checksum.to_s.match?(/\A[0-9a-f]{64}\z/)
   raise "No formula test" unless f.test_defined?
   if name == "ffmpeg-phalign"

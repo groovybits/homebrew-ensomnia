@@ -2,7 +2,7 @@ class Framealign < Formula
   desc "Match corresponding frames and measure relative audio and video timing"
   homepage "https://github.com/groovybits/framealign"
   url "https://github.com/groovybits/framealign/archive/@CORE@.tar.gz"
-  version "@SUITE@"
+  version "@FILTER_VERSION@"
   sha256 "@CORE_SHA@"
   license "LGPL-2.1-or-later"
 
