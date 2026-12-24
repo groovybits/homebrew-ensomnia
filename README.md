@@ -54,7 +54,7 @@ FrameAlign accepts the reference first. VMAF accepts the distorted video first. 
 
 ### Encoding experiments
 
-Use this pair with the [GroovyVideoBench experiment runner](https://github.com/groovybits/videobench/blob/suite-v0.2.0-beta.16/EXPERIMENTS.md) to compare local encodes and repeat saved settings. The runner comes with GroovyVideoBench and uses the regular FFmpeg installation to encode the variants. Available encoders depend on that FFmpeg build.
+Use this pair with the [GroovyVideoBench experiment runner](https://github.com/groovybits/videobench/blob/suite-v0.2.0-rc.1/EXPERIMENTS.md) to compare local encodes and repeat saved settings. The runner comes with GroovyVideoBench and uses the regular FFmpeg installation to encode the variants. Available encoders depend on that FFmpeg build.
 
 ### Matched quality reports
 
@@ -64,7 +64,7 @@ With both tools installed and Python 3 available, score the accepted pairs and s
 framealign --vmaf -o quality.json reference.mp4 encode.mp4
 ```
 
-Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v0.2.0-beta.16/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [GroovyVideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
+Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v0.2.0-rc.1/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [GroovyVideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
 
 ## Update together
 
@@ -79,4 +79,4 @@ brew test groovybits/ensomnia/ffmpeg-phalign
 
 Keep the previous packages until both upgrades pass. Beta 8 adds `timeline_events=1`, `cadence_report=1` and `max_pairs` to the `framealign` filter. The [linked program check](RELEASING.md#check-the-linked-programs-together) tests those options with independent FFmpeg outputs.
 
-[Suite Beta 16](suite.json) keeps both Homebrew packages at `0.2.0-beta.10` and the Rust core at `0.3.0-beta.10`. If you already have that pair, you can keep it. This suite update requires no command-line upgrade. The [release procedure](RELEASING.md) explains how the pins, checksums and desktop archive are checked.
+[Suite RC1](suite.json) keeps both Homebrew packages at `0.2.0-beta.10` and the Rust core at `0.3.0-beta.10`. If you already have that pair, you can keep it. This suite update requires no command-line upgrade. The [release procedure](RELEASING.md) explains how the pins, checksums and desktop archive are checked.
