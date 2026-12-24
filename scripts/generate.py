@@ -17,7 +17,7 @@ from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
 PROJECTS = {"core": "framealign", "filter": "ffmpeg-phalign",
-            "gallery": "hls-video-gallery", "videobench": "videobench"}
+            "gallery": "tapedeck", "videobench": "videobench"}
 FFMPEG = "cf38e0e28c7e5605942c4a77755349b0145804a397af37eb1fb4c77cb237f635"
 BASE = "https://github.com/groovybits/"
 APP = "VideoBench-macOS.zip"
@@ -53,6 +53,8 @@ def projects(tag):
     members = PROJECTS.copy()
     if historical(tag):
         members["rog"] = "ffmpeg-roguedetect"
+    if tag.split("-")[1] in {"v0.2.0", "v0.2.1", "v0.2.2"}:
+        members["gallery"] = "hls-video-gallery"
     return members
 
 

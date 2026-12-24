@@ -2,10 +2,10 @@
 
 ## Verify a published release
 
-Use Python 3.11+, git, curl and a fresh independent checkout with matching release tags in one parent directory. Beta 8 and later require four repositories named `framealign`, `ffmpeg-phalign`, `hls-video-gallery` and `videobench`. For the historical 0.2.0 Beta 1 through Beta 7 tags, include `ffmpeg-roguedetect` as the fifth repository. Pass that directory as `REPOS`. The generator reads their Git objects without switching branches or checking out files. It downloads public sources and creates a new output directory. It never edits the active tap or publishes anything.
+Use Python 3.11+, git, curl and a fresh independent checkout with matching release tags in one parent directory. Use the four repositories `framealign`, `ffmpeg-phalign`, `tapedeck` and `videobench` for 0.2.3 and later. Pass that directory as `REPOS`. The generator reads their Git objects without switching branches or checking out files. It downloads public sources and creates a new output directory. It never edits the active tap or publishes anything.
 
 ```sh
-TAG=suite-v0.2.0
+TAG=suite-v0.4.0
 OUT="$(mktemp -d)/snapshot"
 python3 -B scripts/generate.py --repos "$REPOS" --tag "$TAG" --output "$OUT"
 python3 -B scripts/test_generate.py

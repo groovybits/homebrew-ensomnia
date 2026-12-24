@@ -47,13 +47,15 @@ class ReleaseTests(unittest.TestCase):
 
     def test_historical_and_current_members(self):
         for version in ("0.2.0-beta.1", "0.2.0-beta.7", "0.2.0-beta.8",
-                        "0.2.0-beta.14", "0.2.0-rc.1", "0.2.0"):
+                        "0.2.0-beta.14", "0.2.0-rc.1", "0.2.0", "0.2.2", "0.2.3", "0.3.0", "0.4.0"):
             with self.subTest(version=version):
                 old = version in {"0.2.0-beta.1", "0.2.0-beta.7"}
                 spec = copy.deepcopy(SUITE)
                 tag = "suite-v" + version
                 spec.update(tag=tag, version=version, release=g.BASE + "videobench/releases/tag/" + tag)
                 components = spec["components"]
+                archive = "hls-video-gallery" if version.startswith(("0.2.0", "0.2.2")) else "tapedeck"
+                components["gallery"]["source"] = "groovybits/" + archive
                 components["videobench"]["revision"] = tag
                 rogue = {"source": "groovybits/ffmpeg-roguedetect", "revision": "b" * 40}
                 if old:
