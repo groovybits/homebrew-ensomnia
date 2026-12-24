@@ -40,6 +40,9 @@ def main():
                  if len(r.split()) >= 3}
         for f in suite["components"]["filter"]["filters"] + ["phash", "libvmaf"]:
             require(f in names, f"Filter missing: {f}")
+        if min(tuple(map(int, v.split("-")[0].split("."))) for v in (native, version)) >= (0, 6, 0):
+            require("cli_defaults" in run(custom, "-hide_banner", "-h", "filter=framealign"),
+                    "Missing standalone tracking profile in the Rust-backed filter")
         src = "testsrc2=s=192x108:r=16:d=1"
         run("ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", src, "-threads", "1",
             "-c:v", "ffv1", "sample.mkv")

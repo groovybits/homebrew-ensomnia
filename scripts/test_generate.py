@@ -31,7 +31,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(g.FFMPEG, text)
         self.assertIn('bin.install "ffmpeg" => "ffmpeg-phalign"', text)
         self.assertNotIn("sha256 :no_check", text)
-        for option in g.configure_options(SUITE["tag"]):
+        for option in g.configure_options(SUITE["tag"], SUITE["components"]["core"]["version"],
+                                          SUITE["components"]["filter"]["version"]):
             self.assertIn(option.replace("@CORE_VERSION@", SUITE["components"]["core"]["version"]), text)
 
     def test_player_only_release_keeps_both_native_versions(self):
@@ -84,6 +85,15 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual("-DFRAMEALIGN_CLOCK_RUNS" in extra, enabled)
             self.assertEqual("setfield" in filters, enabled)
             self.assertEqual("--enable-muxer=framecrc" in flags, enabled)
+
+    def test_cli_defaults_needs_both_native_packages(self):
+        for core, adapter, enabled in (("0.4.0", "0.4.0", False), ("0.4.0", "0.6.0", False),
+                                       ("0.6.0", "0.4.0", False), ("0.6.0", "0.6.0", True),
+                                       ("0.6.0", "0.7.0", True)):
+            with self.subTest(core=core, adapter=adapter):
+                flags = g.configure_options("suite-v0.7.0", core, adapter)
+                extra, = [arg.split("=", 1)[1].split() for arg in flags if arg.startswith("--extra-cflags=")]
+                self.assertEqual(extra.count("-DFRAMEALIGN_CLI_DEFAULTS"), int(enabled))
 
     def test_missing_project_and_wrong_pins(self):
         for change in [

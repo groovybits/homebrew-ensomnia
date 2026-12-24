@@ -58,12 +58,17 @@ def projects(tag):
     return members
 
 
-def configure_options(tag):
+def configure_options(tag, core=None, adapter=None):
     options = json.loads((HERE / "configure.json").read_text())
     if historical(tag):
         # Keep historical FFmpeg binaries reproducible with the older Rust ABI.
         options = [arg.replace(" -DFRAMEALIGN_CLOCK_RUNS -DFRAMEALIGN_EVENTS", "")
                    .replace(",setfield", "") for arg in options if arg != "--enable-muxer=framecrc"]
+    # The capability follows the two native packages, even for player-only releases.
+    elif all(tuple(map(int, v.split("-")[0].split("."))) >= (0, 6, 0)
+             for v in (core or tag.removeprefix("suite-v"), adapter or tag.removeprefix("suite-v"))):
+        options = [arg + " -DFRAMEALIGN_CLI_DEFAULTS" if arg.startswith("--extra-cflags=") else arg
+                   for arg in options]
     return options
 
 
@@ -179,7 +184,8 @@ def desktop(payload, team, spec, repo, pin):
 def render(tag, fields, files):
     """Return recipe text. Publication checks live in generate()."""
     fields = fields.copy()
-    fields["OPTIONS"] = ",\n           ".join(map(json.dumps, configure_options(tag)))
+    fields["OPTIONS"] = ",\n           ".join(map(json.dumps, configure_options(
+        tag, fields["CORE_VERSION"], fields["FILTER_VERSION"])))
     rendered = {}
     for name in files:
         text = (HERE/(Path(name).name + ".rb.in")).read_text()
