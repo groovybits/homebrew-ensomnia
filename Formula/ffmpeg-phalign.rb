@@ -2,7 +2,7 @@ class FfmpegPhalign < Formula
   desc "Separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign and VMAF"
   homepage "https://github.com/groovybits/ffmpeg-phalign"
   url "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz"
-  version "0.7.0"
+  version "0.8.0"
   sha256 "cf38e0e28c7e5605942c4a77755349b0145804a397af37eb1fb4c77cb237f635"
   license "LGPL-2.1-or-later"
 
@@ -18,9 +18,9 @@ class FfmpegPhalign < Formula
   depends_on :macos
 
   resource "bridge" do
-    url "https://github.com/groovybits/ffmpeg-phalign/archive/4bcbfe05fa489bafa89b6b654d0fabf5fad475b8.tar.gz"
-    version "0.7.0"
-    sha256 "c8bc46bf6d6594e09a6c9b2479b94738cbfbfd6a8fa965c5d018d5ccf431ca00"
+    url "https://github.com/groovybits/ffmpeg-phalign/archive/729e7de5f1a38dc140a57b6be1494c4591436c05.tar.gz"
+    version "0.8.0"
+    sha256 "776f96fcfb1686dfef0a531fe6d248c051c5aef51113d331c5a2cc8dbda732a3"
   end
 
   def install
@@ -32,7 +32,7 @@ class FfmpegPhalign < Formula
     end
     core = Formula["groovybits/ensomnia/framealign"]
     odie "Upgrade FrameAlign to the same suite first" unless core.version == version &&
-      (core.opt_libexec/"core-revision").read.strip == "566e44d100234d83c8f92e0e260b0ebed056cc4a"
+      (core.opt_libexec/"core-revision").read.strip == "aff706153600bcc8daf0aade6c818380ceebbe5b"
     cp core.opt_libexec/"libframealign.a", buildpath
     resource("bridge").stage buildpath/"bridge"
     %w[bridge audio].each do |name|
@@ -45,7 +45,7 @@ class FfmpegPhalign < Formula
     vmaf = PkgVersion.parse(Formula["libvmaf"].opt_prefix.realpath.basename.to_s)
     odie "Upgrade the libvmaf formula to 3.2.1 or newer" if vmaf.version < Version.new("3.2.1")
     system "./configure", "--extra-cflags=-DFRAMEALIGN_TRACE -DFRAMEALIGN_REGIONAL -DFRAMEALIGN_CLOCK_RUNS -DFRAMEALIGN_EVENTS -DFRAMEALIGN_CLI_DEFAULTS",
-           "--extra-version=framealign-0.7.0",
+           "--extra-version=framealign-0.8.0",
            "--disable-autodetect",
            "--disable-debug",
            "--disable-doc",
@@ -70,7 +70,7 @@ class FfmpegPhalign < Formula
 
   test do
     program = bin/"ffmpeg-phalign"
-    assert_match "9.0.1-framealign-0.7.0", shell_output("#{program} -version")
+    assert_match "9.0.1-framealign-0.8.0", shell_output("#{program} -version")
     filters = shell_output("#{program} -hide_banner -filters")
     %w[framealign phalign phash audioalign avalign libvmaf].each do |name|
       assert_match(/\s#{name}\s/, filters)
