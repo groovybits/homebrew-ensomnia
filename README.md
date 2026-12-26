@@ -4,6 +4,10 @@
 
 Use these macOS packages to compare two videos and pass corresponding pictures to quality filters. [Try the browser player](https://ensomnia.net/lab/videobench/) or [read the research notes](https://ensomnia.net/lab/research/).
 
+**Want the app?** [Download VideoBench 1.1.0 for Mac](https://ensomnia.net/lab/downloads/VideoBench-macOS-1.1.0-96d8903f.dmg) for Intel or Apple silicon on macOS 14 or later. The signed and notarized disk image includes the desktop app. This tap installs command-line tools.
+
+[App Store availability for iPhone, iPad and compatible Macs](https://ensomnia.net/lab/#apple-store) · [Android and Windows web apps](https://ensomnia.net/lab/#install) · [Camera and device guide](https://ensomnia.net/lab/features/#use-cases)
+
 ## Install the command-line tools
 
 This is an independent [Homebrew tap](https://docs.brew.sh/How-to-Create-and-Maintain-a-Tap). Review the [FrameAlign](Formula/framealign.rb) and [FFmpeg](Formula/ffmpeg-phalign.rb) recipes before installing. The tools build from pinned sources. Allow time for Rust, the FFmpeg build and their dependencies.
@@ -25,7 +29,6 @@ If Cargo and rustc are already installed outside Homebrew, build FrameAlign firs
 
 * **framealign** analyzes two clips. Its JSON report includes timing, accepted pairs and gaps. Use `framealign --help` for the audio fingerprint, relative audio delay and A/V modes. This command uses the ordinary `ffmpeg` and `ffprobe` programs for input.
 * **ffmpeg-phalign** is a separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign, pHash and libvmaf. It links the Rust library from the same suite. It leaves stock FFmpeg and ffprobe in place. This build is for analysis and supports a subset of encoders and decoders. See the [FFmpeg project](https://github.com/groovybits/ffmpeg-phalign) for input limits.
-* **VideoBench Desktop** needs its own signed Mac archive. Install it only when the `Casks/videobench.rb` recipe appears for the same suite. The browser ZIP is a different product. A local preview build is unsuitable for this cask.
 
 Check for an older manual installation earlier in your shell's search path. The following commands identify the specific programs Homebrew installed.
 
