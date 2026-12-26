@@ -1,5 +1,7 @@
 # Updating the tap
 
+Follow the [VideoBench release checklist](https://github.com/groovybits/videobench/blob/main/RELEASE-CHECKLIST.md) and [suite roadmap](https://ensomnia.net/lab/roadmap/). Use a [focused tap branch](CONTRIBUTING.md) after the suite GitHub release and four source tags are verified. The tap tracks that release in [suite.json](suite.json) and publishes through `main`. There is no fifth suite tag or separate tap GitHub release. For example, the web player update to 1.1.1 leaves the 1.1.0 suite pins intact.
+
 ## Verify a published release
 
 Use Python 3.11+, git, curl and a fresh independent checkout with matching release tags in one parent directory. Use the four repositories `framealign`, `ffmpeg-phalign`, `tapedeck` and `videobench` for 0.2.3 and later. Pass that directory as `REPOS`. The generator reads their Git objects without switching branches or checking out files. It downloads public sources and creates a new output directory. It never edits the active tap or publishes anything.
@@ -62,3 +64,7 @@ python3 -IB scripts/check-installed.py "$(brew --prefix)"
 ```
 
 This uses a temporary directory and synthetic video. It checks the installed release directories, CLI and bridge version, filters, and 16 expected rows for each of the CLI, PSNR, SSIM and VMAF. From Beta 8, the check also enables cadence and timeline reporting, limits output to 12 pairs, then trims just one branch to seven frames. The other branch must still deliver all 12 frames in either direction. It can diagnose an existing installation even when Homebrew pauses its own test to request dependency upgrades. Record that separately. A direct check does not cover dependency resolution or a clean install.
+
+## Resume a rollout
+
+Leave the next maintainer or agent the branch, commit, pull request, suite tag, source and recipe checksums, architectures tested, install and upgrade results, blocker and next action. Recheck the public tap commit and installed paths before retrying. If generation or verification fails, keep the prior snapshot. If a published upgrade breaks, use the [previous pair](#roll-out) and correct the tap through a reviewed change. Preserve the four source tags.
