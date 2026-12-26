@@ -89,3 +89,5 @@ brew test groovybits/ensomnia/ffmpeg-phalign
 Keep the previous packages until both upgrades pass. The current build supports `timeline_events=1`, `cadence_report=1` and `max_pairs` in the `framealign` filter. The [linked program check](RELEASING.md#check-the-linked-programs-together) tests those options with independent FFmpeg outputs.
 
 [Perception Studio 1.1.0](suite.json) pins FrameAlign and FFmpeg PHAlign at `1.1.0`. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) shares the suite tag and is distributed separately. See the [release procedure](RELEASING.md) for source checks and archive verification. [Roadmap](https://ensomnia.net/lab/roadmap/)
+
+[Contribute to the tap](CONTRIBUTING.md) · [Suite release checklist](https://github.com/groovybits/videobench/blob/main/RELEASE-CHECKLIST.md)
