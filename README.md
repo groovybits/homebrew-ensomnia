@@ -63,7 +63,7 @@ FrameAlign accepts the reference first. VMAF accepts the distorted video first. 
 
 ### Encoding experiments
 
-Use this pair with the [VideoBench experiment runner](https://github.com/groovybits/videobench/blob/suite-v1.5.0/EXPERIMENTS.md) to compare local encodes and repeat saved settings. The runner comes with VideoBench and uses the regular FFmpeg installation to encode the variants. Available encoders depend on that FFmpeg build.
+Use this pair with the [VideoBench experiment runner](https://github.com/groovybits/videobench/blob/suite-v1.6.0/EXPERIMENTS.md) to compare local encodes and repeat saved settings. The runner comes with VideoBench and uses the regular FFmpeg installation to encode the variants. Available encoders depend on that FFmpeg build.
 
 ### Matched quality reports
 
@@ -73,11 +73,11 @@ With both tools installed and Python 3 available, score the accepted pairs and s
 framealign --vmaf -o quality.json reference.mp4 encode.mp4
 ```
 
-Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v1.5.0/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [VideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
+Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v1.6.0/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [VideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
 
 ## Update together
 
-[Perception Studio 1.5.0](suite.json) uses FrameAlign and FFmpeg PHAlign **1.1.0**. Both Homebrew formulae are unchanged. If you already have these versions, you can keep them. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) is distributed separately.
+[Perception Studio 1.6.0](suite.json) uses FrameAlign and FFmpeg PHAlign **1.1.0**. Both Homebrew formulae are unchanged. If you already have these versions, you can keep them. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) is distributed separately.
 
 To upgrade older installations, run the following commands.
 
