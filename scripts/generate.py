@@ -21,6 +21,7 @@ PROJECTS = {"core": "framealign", "filter": "ffmpeg-phalign",
 FFMPEG = "cf38e0e28c7e5605942c4a77755349b0145804a397af37eb1fb4c77cb237f635"
 BASE = "https://github.com/groovybits/"
 APP = "VideoBench-macOS.zip"
+STABLE = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
 
 def require(condition, detail):
@@ -44,7 +45,7 @@ def sha(data):
 
 
 def historical(tag):
-    require(re.fullmatch(r"suite-v[0-9]+\.[0-9]+\.[0-9]+(?:-(?:beta|rc)\.[1-9][0-9]*)?", tag), "Bad tag")
+    require(re.fullmatch(rf"suite-v{STABLE}(?:-(?:beta|rc)\.[1-9][0-9]*)?", tag), "Bad tag")
     return bool(re.fullmatch(r"suite-v0\.2\.0-beta\.[1-7]", tag))
 
 
@@ -72,17 +73,52 @@ def configure_options(tag, core=None, adapter=None):
     return options
 
 
-def tags(repos, tag):
-    out = {}
+def component_tags(spec, tag):
+    """Follow VideoBench's component tag policy without importing downloaded code."""
+    members = projects(tag)
+    version = tag.removeprefix("suite-v")
+    require(spec["tag"] == tag and spec["version"] == version, "Suite version mismatch")
+    require(set(spec["components"]) == set(members), "Unexpected suite membership")
+    refs = dict.fromkeys(members, tag)
+    if "-" in version:
+        return refs
+    suite_version = tuple(map(int, version.split(".")))
+    if suite_version < (1, 4, 0):
+        return refs
+    for key in members:
+        if key == "videobench":
+            continue
+        component = spec["components"][key].get("version")
+        require(isinstance(component, str) and re.fullmatch(STABLE, component),
+                "Invalid stable version for " + key)
+        require(tuple(map(int, component.split("."))) <= suite_version,
+                "Component newer than suite: " + key)
+        refs[key] = "suite-v" + component
+    return refs
+
+
+def tag_commit(repos, name, tag):
     ref = "refs/tags/" + tag
-    for key, name in projects(tag).items():
-        local = command("git", "-C", repos/name, "rev-parse", ref + "^{commit}").decode().strip()
-        lines = command("git", "-c", "credential.helper=", "ls-remote", "--tags",
-                        BASE + name + ".git", ref, ref + "^{}").decode().splitlines()
-        public = {line.split()[1]: line.split()[0] for line in lines}
-        require(public.get(ref + "^{}", public.get(ref)) == local, "Tag mismatch in " + name)
-        out[key] = local
-    return out
+    local = command("git", "-C", repos/name, "rev-parse", ref + "^{commit}").decode().strip()
+    lines = command("git", "-c", "credential.helper=", "ls-remote", "--tags",
+                    BASE + name + ".git", ref, ref + "^{}").decode().splitlines()
+    public = {line.split()[1]: line.split()[0] for line in lines}
+    require(public.get(ref + "^{}", public.get(ref)) == local, "Tag mismatch in " + name + " at " + tag)
+    return local
+
+
+def tags(repos, tag):
+    members = projects(tag)
+    player = members["videobench"]
+    pins = {"videobench": tag_commit(repos, player, tag)}
+    # Read the verified player tag before selecting any companion tag.
+    raw = command("git", "-C", repos/player, "show", pins["videobench"] + ":suite.json")
+    spec = json.loads(raw)
+    for key, ref in component_tags(spec, tag).items():
+        if key != "videobench":
+            pins[key] = tag_commit(repos, members[key], ref)
+    check_suite(spec, tag, pins)
+    return pins, raw
 
 
 def release_hash(checksums, file):
@@ -198,16 +234,14 @@ def render(tag, fields, files):
 
 def generate(repos, tag, out, team=None):
     require(not out.exists(), "Use a fresh output directory")
-    pins = tags(repos, tag)
+    pins, tagged = tags(repos, tag)
     repo = repos/"videobench"
     release = BASE + "videobench/releases/download/" + tag + "/"
     checksums = fetch(release + "SHA256SUMS", 65536)
     data = fetch(release + "suite.json", 65536)
-    require(sha(data) == release_hash(checksums, "suite.json") and
-            data == command("git", "-C", repo, "show", pins["videobench"] + ":suite.json"),
+    require(sha(data) == release_hash(checksums, "suite.json") and data == tagged,
             "Release manifest differs from tag")
     spec = json.loads(data)
-    check_suite(spec, tag, pins)
     fields = {"SUITE": spec["version"], "FFMPEG_SHA": FFMPEG,
               "CORE_VERSION": spec["components"]["core"]["version"],
               "FILTER_VERSION": spec["components"]["filter"]["version"]}

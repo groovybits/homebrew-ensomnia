@@ -4,6 +4,7 @@ import io
 import json
 import plistlib
 import unittest
+from unittest.mock import patch
 import sys
 from pathlib import Path
 import zipfile
@@ -45,6 +46,67 @@ class ReleaseTests(unittest.TestCase):
         for name in files:
             expected = fields["SUITE" if name.startswith("Casks/") else "FILTER_VERSION"]
             self.assertIn('  version "' + expected + '"', recipes[name + ".rb"].splitlines())
+
+    def release(self, version):
+        spec = copy.deepcopy(SUITE)
+        tag = "suite-v" + version
+        spec.update(tag=tag, version=version, release=g.BASE + "videobench/releases/tag/" + tag)
+        spec["components"]["videobench"]["revision"] = tag
+        for key in ("core", "filter", "gallery"):
+            spec["components"][key]["version"] = "1.1.0"
+        spec["browser_matcher"]["version"] = "1.1.0"
+        return spec
+
+    def test_component_tags_by_release(self):
+        for version in ("1.1.0", "1.3.9", "1.4.0-rc.1", "1.5.0-beta.2"):
+            spec = self.release(version)
+            self.assertEqual(set(g.component_tags(spec, spec["tag"]).values()), {spec["tag"]})
+        spec = self.release("1.10.0")
+        spec["components"]["gallery"]["version"] = "1.9.0"
+        spec["components"]["filter"]["version"] = "1.10.0"
+        self.assertEqual(g.component_tags(spec, spec["tag"]), {
+            "videobench": "suite-v1.10.0", "core": "suite-v1.1.0",
+            "filter": "suite-v1.10.0", "gallery": "suite-v1.9.0"})
+
+    def test_refuse_invalid_companion_versions(self):
+        for bad in (None, "1.04.0", "1.4.1", "1.3.0-rc.1", "refs/heads/main", "1.1.0/other"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                spec = self.release("1.4.0")
+                spec["components"]["gallery"]["version"] = bad
+                g.component_tags(spec, spec["tag"])
+
+    def test_public_tags_must_match_local_and_manifest_pins(self):
+        spec = self.release("1.4.0")
+        raw = json.dumps(spec).encode()
+        refs = {"videobench": ("suite-v1.4.0", "a"*40)}
+        for key in ("core", "filter", "gallery"):
+            refs[g.PROJECTS[key]] = ("suite-v1.1.0", spec["components"][key]["revision"])
+        public = refs.copy()
+
+        def git(*args):
+            if args[3] == "show":
+                self.assertEqual(args[4], "a"*40 + ":suite.json")
+                return raw
+            if args[3] == "rev-parse":
+                tag, sha = refs[args[2].name]
+                self.assertEqual(args[4], "refs/tags/" + tag + "^{commit}")
+                return sha.encode()
+            name = args[5].removeprefix(g.BASE).removesuffix(".git")
+            tag, sha = public[name]
+            ref = "refs/tags/" + tag
+            self.assertEqual(args[-2:], (ref, ref + "^{}"))
+            return (("b"*40 + " " + ref + "\n") + sha + " " + ref + "^{}\n").encode()
+
+        with patch.object(g, "command", side_effect=git):
+            pins, tagged = g.tags(ROOT, spec["tag"])
+            self.assertEqual(tagged, raw)
+            self.assertEqual(pins["core"], spec["components"]["core"]["revision"])
+            public["tapedeck"] = ("suite-v1.1.0", "c"*40)
+            with self.assertRaisesRegex(ValueError, "Tag mismatch in tapedeck"):
+                g.tags(ROOT, spec["tag"])
+            refs["tapedeck"] = public["tapedeck"]
+            with self.assertRaisesRegex(ValueError, "Incorrect pin for tapedeck"):
+                g.tags(ROOT, spec["tag"])
 
     def test_historical_and_current_members(self):
         for version in ("0.2.0-beta.1", "0.2.0-beta.7", "0.2.0-beta.8",
