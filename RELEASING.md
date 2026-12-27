@@ -1,21 +1,29 @@
 # Updating the tap
 
-Follow the [VideoBench release checklist](https://github.com/groovybits/videobench/blob/main/RELEASE-CHECKLIST.md) and [suite roadmap](https://ensomnia.net/lab/roadmap/). Use a [focused tap branch](CONTRIBUTING.md) after the suite GitHub release and four source tags are verified. The tap tracks that release in [suite.json](suite.json) and publishes through `main`. There is no fifth suite tag or separate tap GitHub release. For example, the web player update to 1.1.1 leaves the 1.1.0 suite pins intact.
+Follow the [VideoBench release checklist](https://github.com/groovybits/videobench/blob/main/RELEASE-CHECKLIST.md) and [suite roadmap](https://ensomnia.net/lab/roadmap/). Prepare a [focused tap branch](CONTRIBUTING.md) and verify the published VideoBench release and each component tag before merging. The tap tracks that release in [suite.json](suite.json) and publishes through `main`. There is no fifth suite tag or separate tap GitHub release. Check the tap for every release.
+
+* For a player or app build without a new suite tag, keep the existing suite manifest and formulae. Check the links to Downloads and the installation guide.
+* For each stable suite from 1.4.0 onward, verify the VideoBench suite tag first. For each companion use `suite-v` followed by its own version from the tagged manifest. Reuse the existing release when its version and commit stay the same. Never move a published tag. If a commit changes, require a new component version and tag. Earlier suites and supported prereleases use a common tag in all source repositories.
+* Compare tag selection with [VideoBench’s release tools](https://github.com/groovybits/videobench/blob/main/tools/suite_members.py). Each resolved GitHub commit must equal the corresponding local tag commit and companion pin. Stop on any discrepancy.
+
+For suite 1.4.0, VideoBench uses `suite-v1.4.0`. FrameAlign, FFmpeg PHAlign and TapeDeck each use `suite-v1.1.0`.
 
 ## Verify a published release
 
-Use Python 3.11+, git, curl and a fresh independent checkout with matching release tags in one parent directory. Use the four repositories `framealign`, `ffmpeg-phalign`, `tapedeck` and `videobench` for 0.2.3 and later. Pass that directory as `REPOS`. The generator reads their Git objects without switching branches or checking out files. It downloads public sources and creates a new output directory. It never edits the active tap or publishes anything.
+Use Python 3.11+, git, curl and a fresh independent checkout with the required release tags in one parent directory. Use the four repositories `framealign`, `ffmpeg-phalign`, `tapedeck` and `videobench` for 0.2.3 and later. Pass that directory as `REPOS`. The generator reads their Git objects without switching branches or checking out files. It downloads public sources and creates a new output directory. It never edits the active tap or publishes anything.
 
 ```sh
-TAG=suite-v1.1.0
+TAG=suite-v1.4.0
 OUT="$(mktemp -d)/snapshot"
 python3 -B scripts/generate.py --repos "$REPOS" --tag "$TAG" --output "$OUT"
 python3 -B scripts/test_generate.py
+diff -ru Formula "$OUT/Formula"
+diff -u suite.json "$OUT/suite.json"
 HOMEBREW_DEVELOPER=1 HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_FROM_API=1 \
   brew ruby scripts/verify.rb "$OUT"
 ```
 
-Use the new tag on later runs. The generator compares the public and local tag commits for that release, the released suite manifest, its published checksum, the tagged source, the web matcher, both Cargo manifests and the complete archive file lists and contents. FFmpeg 9.0.1 has an independent SHA-256 pin. Both Rust outputs use the same locked, offline build. Review changes to the patch set, dependencies, library versions, supported architectures and [configure flags](scripts/configure.json) before updating future releases. Keep the FFmpeg binary name separate. No package may replace the system's generic FFmpeg command.
+Use the new VideoBench tag on later runs. A manifest diff is expected for a new suite. On a release that keeps both native components, expect no formula diff. The generator compares the public and local tag commits for that release, the released suite manifest, its published checksum, the tagged source, the web matcher, both Cargo manifests and the complete archive file lists and contents. FFmpeg 9.0.1 has an independent SHA-256 pin. Both Rust outputs use the same locked, offline build. Review changes to the patch set, dependencies, library versions, supported architectures and [configure flags](scripts/configure.json) before updating future releases. Keep the FFmpeg binary name separate. No package may replace the system's generic FFmpeg command.
 
 If there is a public `VideoBench-macOS.zip`, add `--team-id "$EXPECTED_TEAM_ID"` to the generator. Use a team identifier verified independently of the download. The generator requires the archive checksum from the release's SHA256SUMS, the public bundle identity, player version, browser matcher, bundled files from the exact tagged source, signature, Apple assessment, stapled ticket and both macOS architecture slices. This check requires macOS and Apple's tools. If the signed archive is absent, the two CLI formulae can still be generated. Never ship an ad hoc preview as an official cask. Never update an earlier cask to point to an unverified ZIP. If the tap already includes a cask, keep its release coordinated with the command-line packages.
 
@@ -27,7 +35,7 @@ The Beta 8 build keeps the tracing and regional options and adds `FRAMEALIGN_CLO
 
 Both formulae use `components.filter.version` from the suite manifest. The CLI and bridge identify the linked `components.core.version`. A verified desktop cask follows the suite version. For a player or gallery update, refresh `suite.json` and compare both generated recipes byte for byte with the previous pair. Reuse installed packages only when both source revisions, checksums and recipes match. If either native source changes, review the native package version before rollout.
 
-Review the generated `Formula/`, `suite.json` and, where available, `Casks/` together. Stage both formulae and the manifest in the same tap commit. Test in a disposable macOS environment from the committed tap root.
+Review the generated `Formula/`, `suite.json` and, where available, `Casks/` together. Commit the manifest and any recipe changes together. Keep byte-identical formulae at their existing versions. A suite-only update needs no package rebuild or forced user upgrade. Test in a disposable macOS environment from the committed tap root.
 
 ```sh
 brew tap groovybits/ensomnia "file://$PWD"
@@ -67,4 +75,4 @@ This uses a temporary directory and synthetic video. It checks the installed rel
 
 ## Resume a rollout
 
-Leave the next maintainer or agent the branch, commit, pull request, suite tag, source and recipe checksums, architectures tested, install and upgrade results, blocker and next action. Recheck the public tap commit and installed paths before retrying. If generation or verification fails, keep the prior snapshot. If a published upgrade breaks, use the [previous pair](#roll-out) and correct the tap through a reviewed change. Preserve the four source tags.
+Leave the next maintainer or agent the branch, commit, pull request, suite tag, source and recipe checksums, architectures tested, install and upgrade results, blocker and next action. Recheck the public tap commit and installed paths before retrying. If generation or verification fails, keep the prior snapshot. If a published upgrade breaks, use the [previous pair](#roll-out) and correct the tap through a reviewed change. Preserve each published source tag, including tags reused by later suites.
