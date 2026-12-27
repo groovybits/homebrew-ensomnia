@@ -2,7 +2,7 @@
 
 **Perception Studio · Light, sound, context.**
 
-Use these macOS packages to compare two videos and pass corresponding pictures to quality filters. [Try the browser player](https://ensomnia.net/lab/videobench/) or [read the research notes](https://ensomnia.net/lab/research/).
+Use these macOS packages to compare two videos and pass corresponding pictures to quality filters. [Try the browser player](https://ensomnia.net/lab/videobench/) or [open the operator manuals](https://ensomnia.net/lab/manuals/).
 
 **Want the app?** [Download VideoBench for Mac](https://ensomnia.net/lab/downloads/#mac-download) for Intel or Apple silicon on macOS 14 or later. The signed and notarized disk image includes the desktop app. This tap installs command-line tools.
 
@@ -63,7 +63,7 @@ FrameAlign accepts the reference first. VMAF accepts the distorted video first. 
 
 ### Encoding experiments
 
-Use this pair with the [VideoBench experiment runner](https://github.com/groovybits/videobench/blob/suite-v1.8.7/EXPERIMENTS.md) to compare local encodes and repeat saved settings. The runner comes with VideoBench and uses the regular FFmpeg installation to encode the variants. Available encoders depend on that FFmpeg build.
+Use this pair with the [VideoBench experiment runner](https://github.com/groovybits/videobench/blob/suite-v1.8.8/EXPERIMENTS.md) to compare local encodes and repeat saved settings. The runner comes with VideoBench and uses the regular FFmpeg installation to encode the variants. Available encoders depend on that FFmpeg build.
 
 ### Matched quality reports
 
@@ -73,11 +73,11 @@ With both tools installed and Python 3 available, score the accepted pairs and s
 framealign --vmaf -o quality.json reference.mp4 encode.mp4
 ```
 
-Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v1.8.7/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [VideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
+Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v1.8.8/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [VideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
 
 ## Update together
 
-[Perception Studio 1.8.7](suite.json) uses FrameAlign and FFmpeg PHAlign **1.1.0**. Both Homebrew formulae are unchanged. If you already have these versions, you can keep them. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) is distributed separately.
+[Perception Studio 1.8.8](suite.json) uses FrameAlign and FFmpeg PHAlign **1.1.0**. Both Homebrew formulae are unchanged. If you already have these versions, you can keep them. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) is distributed separately.
 
 To upgrade older installations, run the following commands.
 
