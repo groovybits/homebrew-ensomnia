@@ -2,11 +2,13 @@
 
 **Perception Studio · Light, sound, context.**
 
-Use these macOS packages to compare two videos and pass corresponding pictures to quality filters. [Try the browser player](https://ensomnia.net/lab/videobench/) or [open the operator manuals](https://ensomnia.net/lab/manuals/).
+Use these macOS packages to compare two videos and pass corresponding pictures to quality filters. [Try the browser player](https://ensomnia.net/lab/videobench/) or [read the historical 1.1.0 manuals](https://ensomnia.net/lab/manuals/).
 
-**Want the app?** [Download VideoBench for Mac](https://ensomnia.net/lab/downloads/#mac-download) for Intel or Apple silicon on macOS 14 or later. The signed and notarized disk image includes the desktop app. This tap installs command-line tools.
+[Perception Studio 2.0.0](https://github.com/groovybits/videobench/releases/tag/suite-v2.0.0) uses **FrameAlign 1.1.0** and **FFmpeg PHAlign 1.1.0**. If both tools are already at 1.1.0, you can keep them.
 
-[App Store availability for iPhone, iPad and compatible Macs](https://ensomnia.net/lab/downloads/#apple-store) · [Android and Windows web apps](https://ensomnia.net/lab/downloads/#install) · [Camera and device guide](https://ensomnia.net/lab/features/#use-cases)
+**Want the app?** [Download VideoBench 2.0.0 for Mac](https://ensomnia.net/lab/downloads/#mac-download) for Intel or Apple silicon on macOS 14 or later. The signed and notarized disk image includes the desktop app. This tap installs command-line tools.
+
+[Internal TestFlight for iPhone, iPad and Mac Catalyst](https://ensomnia.net/lab/downloads/#apple-store) · [Android and Windows web apps](https://ensomnia.net/lab/downloads/#install) · [Camera and device guide](https://ensomnia.net/lab/features/#use-cases)
 
 ## Install the command-line tools
 
@@ -77,7 +79,7 @@ Use [the supported input profile](https://github.com/groovybits/videobench/blob/
 
 ## Update together
 
-[Perception Studio 2.0.0](suite.json) uses FrameAlign and FFmpeg PHAlign **1.1.0**. Both Homebrew formulae are unchanged. If you already have these versions, you can keep them. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) is distributed separately.
+The [suite manifest](suite.json) lists the source revisions for both tools. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) is distributed separately.
 
 To upgrade older installations, run the following commands.
 
