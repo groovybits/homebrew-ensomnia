@@ -4,7 +4,7 @@
 
 Use these macOS packages to compare two videos and pass corresponding pictures to quality filters. [Try the browser player](https://ensomnia.net/lab/videobench/) or [read the historical 1.1.0 manuals](https://ensomnia.net/lab/manuals/).
 
-[Perception Studio 2.1.0](https://github.com/groovybits/videobench/releases/tag/suite-v2.1.0) uses **FrameAlign 1.1.0** and **FFmpeg PHAlign 1.1.0**. If both tools are already at 1.1.0, you can keep them.
+[FrameAlign 1.2.0](https://github.com/groovybits/framealign/releases/tag/suite-v1.2.0) and [FFmpeg PHAlign 1.2.0](https://github.com/groovybits/ffmpeg-phalign/releases/tag/suite-v1.2.0) can compare two ten-second 1080p30 clips with the default 2 GiB picture buffer. Run `ffmpeg-phalign -hide_banner -h filter=framealign` and look for `buffer_mib` with `default 2048`. Both clips share that budget. Allow extra memory for decoding and scoring.
 
 **Want the app?** [Download VideoBench 2.1.0 for Mac](https://ensomnia.net/lab/downloads/#mac-download) for Intel or Apple silicon on macOS 14 or later. The signed and notarized disk image includes the desktop app. This tap installs command-line tools.
 
@@ -30,7 +30,7 @@ brew trust --formula groovybits/ensomnia/framealign groovybits/ensomnia/ffmpeg-p
 If Cargo and rustc are already installed outside Homebrew, build FrameAlign first with `brew install --with-existing-rust groovybits/ensomnia/framealign`. Then install the FFmpeg package. The normal recipe uses Homebrew Rust.
 
 * **framealign** analyzes two clips. Its JSON report includes timing, accepted pairs and gaps. Use `framealign --help` for the audio fingerprint, relative audio delay and A/V modes. This command uses the ordinary `ffmpeg` and `ffprobe` programs for input.
-* **ffmpeg-phalign** is a separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign, pHash and libvmaf. It links the Rust library from the same suite. It leaves stock FFmpeg and ffprobe in place. This build is for analysis and supports a subset of encoders and decoders. See the [FFmpeg project](https://github.com/groovybits/ffmpeg-phalign) for input limits.
+* **ffmpeg-phalign** is a separate FFmpeg build with FrameAlign, PHAlign, AudioAlign, AVAlign, pHash and libvmaf. It links the matching Rust library. It leaves stock FFmpeg and ffprobe in place. This build is for analysis and supports a subset of encoders and decoders. See the [FFmpeg project](https://github.com/groovybits/ffmpeg-phalign) for input limits.
 
 Check for an older manual installation earlier in your shell's search path. The following commands identify the specific programs Homebrew installed.
 
@@ -57,7 +57,7 @@ ffmpeg-phalign -i reference.mp4 -i encode.mp4 \
   -map '[v]' -f null -
 ```
 
-With the 1.1.0 pair, `framealign=cli_defaults=1` selects standalone tracking in the Rust-backed FFmpeg filter. To compare the two paths, supply the same 8-bit working pictures to both. Check for this option with `ffmpeg-phalign -hide_banner -h filter=framealign`.
+With the 1.2.0 pair, `framealign=cli_defaults=1` selects standalone tracking in the Rust-backed FFmpeg filter. To compare the two paths, supply the same 8-bit working pictures to both. Check for this option with `ffmpeg-phalign -hide_banner -h filter=framealign`.
 
 For two complete recordings, `framealign=file_recovery=1:guard_replays=1` can withhold repeated passages after long edits. Repeats shorter than six pictures can still pass. Review the original positions and gaps before scoring.
 
@@ -79,7 +79,7 @@ Use [the supported input profile](https://github.com/groovybits/videobench/blob/
 
 ## Update together
 
-The [suite manifest](suite.json) lists the source revisions for both tools. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) is distributed separately.
+The [native manifest](native.json) pins both tools. The [suite manifest](suite.json) records the separate application release. [TapeDeck 1.1.0](https://github.com/groovybits/tapedeck/tree/suite-v1.1.0) is distributed separately.
 
 To upgrade older installations, run the following commands.
 

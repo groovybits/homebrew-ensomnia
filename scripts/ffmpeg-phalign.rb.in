@@ -53,6 +53,9 @@ class FfmpegPhalign < Formula
   test do
     program = bin/"ffmpeg-phalign"
     assert_match "9.0.1-framealign-@CORE_VERSION@", shell_output("#{program} -version")
+    %w[framealign avalign].each do |name|
+      assert_match(/buffer_mib.*default 2048/, shell_output("#{program} -hide_banner -h filter=#{name}"))
+    end
     filters = shell_output("#{program} -hide_banner -filters")
     %w[framealign phalign phash audioalign avalign libvmaf].each do |name|
       assert_match(/\s#{name}\s/, filters)
