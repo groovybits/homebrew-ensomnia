@@ -60,7 +60,7 @@ def main():
             require(len((Path(work) / name).read_text().splitlines()) == 16, f"Check {name}")
         rows = json.loads((Path(work) / "v.json").read_text())["frames"]
         require([r["frameNum"] for r in rows] == list(range(16)), "VMAF frame mismatch")
-        if not re.fullmatch(r"0\.2\.0-beta\.[1-7]", suite["version"]):
+        if not re.fullmatch(r"0\.2\.0-beta\.[1-7]", native):
             for side in (0, 1):
                 pads = ["[c]", "[d]"]
                 graph = (f"{src},setfield=tff,split[a][b];[a][b]framealign=timeline_events=1:"
