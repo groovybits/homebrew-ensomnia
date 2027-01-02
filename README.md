@@ -4,9 +4,9 @@
 
 Use these macOS packages to compare two videos and pass corresponding pictures to quality filters. [Try the browser player](https://ensomnia.net/lab/videobench/) or [read the historical 1.1.0 manuals](https://ensomnia.net/lab/manuals/).
 
-[Perception Studio 2.0.0](https://github.com/groovybits/videobench/releases/tag/suite-v2.0.0) uses **FrameAlign 1.1.0** and **FFmpeg PHAlign 1.1.0**. If both tools are already at 1.1.0, you can keep them.
+[Perception Studio 2.1.0](https://github.com/groovybits/videobench/releases/tag/suite-v2.1.0) uses **FrameAlign 1.1.0** and **FFmpeg PHAlign 1.1.0**. If both tools are already at 1.1.0, you can keep them.
 
-**Want the app?** [Download VideoBench 2.0.0 for Mac](https://ensomnia.net/lab/downloads/#mac-download) for Intel or Apple silicon on macOS 14 or later. The signed and notarized disk image includes the desktop app. This tap installs command-line tools.
+**Want the app?** [Download VideoBench 2.1.0 for Mac](https://ensomnia.net/lab/downloads/#mac-download) for Intel or Apple silicon on macOS 14 or later. The signed and notarized disk image includes the desktop app. This tap installs command-line tools.
 
 [Internal TestFlight for iPhone, iPad and Mac Catalyst](https://ensomnia.net/lab/downloads/#apple-store) · [Android and Windows web apps](https://ensomnia.net/lab/downloads/#install) · [Camera and device guide](https://ensomnia.net/lab/features/#use-cases)
 
@@ -65,7 +65,7 @@ FrameAlign accepts the reference first. VMAF accepts the distorted video first. 
 
 ### Encoding experiments
 
-Use this pair with the [VideoBench experiment runner](https://github.com/groovybits/videobench/blob/suite-v2.0.0/EXPERIMENTS.md) to compare local encodes and repeat saved settings. The runner comes with VideoBench and uses the regular FFmpeg installation to encode the variants. Available encoders depend on that FFmpeg build.
+Use this pair with the [VideoBench experiment runner](https://github.com/groovybits/videobench/blob/suite-v2.1.0/EXPERIMENTS.md) to compare local encodes and repeat saved settings. The runner comes with VideoBench and uses the regular FFmpeg installation to encode the variants. Available encoders depend on that FFmpeg build.
 
 ### Matched quality reports
 
@@ -75,7 +75,7 @@ With both tools installed and Python 3 available, score the accepted pairs and s
 framealign --vmaf -o quality.json reference.mp4 encode.mp4
 ```
 
-Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v2.0.0/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [VideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
+Use [the supported input profile](https://github.com/groovybits/videobench/blob/suite-v2.1.0/NATIVE-VMAF.md) for this mode. It covers short, progressive 1080p BT.709 SDR MP4s. See `framealign --vmaf --help` for the exact limits. Open the report in [VideoBench](https://ensomnia.net/lab/videobench/) to inspect the original frame numbers, unmatched intervals and per-pair scores.
 
 ## Update together
 
