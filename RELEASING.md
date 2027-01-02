@@ -1,5 +1,14 @@
 # Updating the tap
 
+## Publish a native pair
+
+Run `python3 scripts/native.py --repos /path/to/repos --version 1.2.0 --output /new/directory` with local framealign and ffmpeg-phalign checkouts. Each source archive must match its verified release tag. Copy Formula and native.json together. Verify the recipes and run the installed checks below. Publish as soon as the native checks pass. App and gallery releases have independent timelines.
+
+## Record a suite snapshot
+
+Retain the separate native pins when the application release references older components. Never replace a newer native pair with older generated recipes.
+
+
 Follow the [VideoBench release checklist](https://github.com/groovybits/videobench/blob/main/RELEASE-CHECKLIST.md) and [suite roadmap](https://ensomnia.net/lab/roadmap/). Prepare a [focused tap branch](CONTRIBUTING.md) and verify the published VideoBench release and each component tag before merging. The tap tracks that release in [suite.json](suite.json) and publishes through `main`. There is no fifth suite tag or separate tap GitHub release. Check the tap for every release.
 
 * For a player or app build without a new suite tag, keep the existing suite manifest and formulae. Check the links to Downloads and the installation guide.

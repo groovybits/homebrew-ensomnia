@@ -17,7 +17,7 @@ def require(condition, message):
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("Usage: python3 scripts/check-installed.py /path/to/homebrew")
-    suite = json.loads((Path(__file__).resolve().parents[1] / "suite.json").read_text())
+    suite = json.loads((Path(__file__).resolve().parents[1] / "native.json").read_text())
     native = suite["components"]["filter"]["version"]
     prefix = Path(sys.argv[1]).resolve(strict=True)
     tools = prefix / "bin"
@@ -38,11 +38,14 @@ def main():
         require(f"-framealign-{version} " in run(custom, "-version").splitlines()[0], "Wrong bridge")
         names = {r.split()[1] for r in run(custom, "-hide_banner", "-filters").splitlines()
                  if len(r.split()) >= 3}
-        for f in suite["components"]["filter"]["filters"] + ["phash", "libvmaf"]:
+        for f in ["framealign", "phalign", "audioalign", "avalign", "phash", "libvmaf"]:
             require(f in names, f"Filter missing: {f}")
         if min(tuple(map(int, v.split("-")[0].split("."))) for v in (native, version)) >= (0, 6, 0):
             require("cli_defaults" in run(custom, "-hide_banner", "-h", "filter=framealign"),
                     "Missing standalone tracking profile in the Rust-backed filter")
+        for name in ("framealign", "avalign"):
+            options = run(custom, "-hide_banner", "-h", "filter=" + name)
+            require(re.search(r"buffer_mib.*default 2048\)", options), "Missing 2 GiB default on " + name)
         src = "testsrc2=s=192x108:r=16:d=1"
         run("ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", src, "-threads", "1",
             "-c:v", "ffv1", "sample.mkv")

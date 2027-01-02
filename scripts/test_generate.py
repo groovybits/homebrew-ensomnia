@@ -23,18 +23,23 @@ PINS = {key: value["revision"] for key, value in SUITE["components"].items()}
 class ReleaseTests(unittest.TestCase):
     def test_current_suite(self):
         g.check_suite(SUITE, SUITE["tag"], PINS)
+        native = json.loads((ROOT / "native.json").read_bytes())
+        items = native["components"]
+        for key in ("core", "filter"):
+            self.assertEqual(native["tag"], "suite-v" + items[key]["version"])
+            self.assertEqual(items[key]["source"], "groovybits/" + g.PROJECTS[key])
         for name in ("framealign", "ffmpeg-phalign"):
             text = (ROOT / "Formula" / (name + ".rb")).read_text()
-            self.assertIn('  version "' + SUITE["components"]["filter"]["version"] + '"', text.splitlines())
-            self.assertIn(PINS["core"], text)
+            self.assertIn('  version "' + items["filter"]["version"] + '"', text.splitlines())
+            self.assertIn(items["core"]["revision"], text)
             self.assertNotRegex(text, r"@[A-Z_]+@")
-        self.assertIn(PINS["filter"], text)
+        self.assertIn(items["filter"]["revision"], text)
         self.assertIn(g.FFMPEG, text)
         self.assertIn('bin.install "ffmpeg" => "ffmpeg-phalign"', text)
         self.assertNotIn("sha256 :no_check", text)
-        for option in g.configure_options(SUITE["tag"], SUITE["components"]["core"]["version"],
-                                          SUITE["components"]["filter"]["version"]):
-            self.assertIn(option.replace("@CORE_VERSION@", SUITE["components"]["core"]["version"]), text)
+        for option in g.configure_options(native["tag"], items["core"]["version"],
+                                          items["filter"]["version"]):
+            self.assertIn(option.replace("@CORE_VERSION@", items["core"]["version"]), text)
 
     def test_player_only_release_keeps_both_native_versions(self):
         fields = {"SUITE": "0.2.0-beta.13", "FILTER_VERSION": "0.2.0-beta.10",

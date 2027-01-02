@@ -1,0 +1,19 @@
+{
+  "tag": "suite-v1.2.0",
+  "components": {
+    "core": {
+      "source": "groovybits/framealign",
+      "revision": "8d71cd2f55f715a9f59ef4d75aa31fdd53f71a60",
+      "crate": "framealign",
+      "version": "1.2.0",
+      "sha256": "83ccdf8fb30c1e17326b1ee752f03f78dbe64a0087f52f3cd2ba2ef3cb578ef4"
+    },
+    "filter": {
+      "source": "groovybits/ffmpeg-phalign",
+      "revision": "b77ca6c6aedfe15be8e7457ad14cb77636695516",
+      "crate": "ffmpeg-phalign",
+      "version": "1.2.0",
+      "sha256": "19ceb256bc11536f22216cc1109540d4956e763f9fecaf4d0dcec01028f6d397"
+    }
+  }
+}
